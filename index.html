@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do List with Alarm</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007bff">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 350px;
+    }
+
+    input {
+      margin: 5px 0;
+      padding: 8px;
+      width: 90%;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin-top: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      background: #eee;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏰ To-Do List with Alarm</h1>
+    <input type="text" id="taskInput" placeholder="Enter a task...">
+    <input type="datetime-local" id="taskTime">
+    <button onclick="addTask()">Add Task</button>
+    <ul id="taskList"></ul>
+  </div>
+
+  <!-- Alarm sound -->
+  <audio id="alarmSound" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" preload="auto"></audio>
+
+  <script>
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const taskTime = document.getElementById("taskTime");
+      const taskList = document.getElementById("taskList");
+
+      if (taskInput.value.trim() === "" || taskTime.value === "") {
+        alert("Please enter a task and set a time!");
+        return;
+      }
+
+      const li = document.createElement("li");
+      li.textContent = `${taskInput.value} (⏰ ${new Date(taskTime.value).toLocaleString()})`;
+
+      // Delete button
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "❌";
+      deleteBtn.style.marginLeft = "10px";
+      deleteBtn.onclick = () => taskList.removeChild(li);
+
+      li.appendChild(deleteBtn);
+      taskList.appendChild(li);
+
+      // Schedule alarm
+      const alarmTime = new Date(taskTime.value).getTime();
+      const now = new Date().getTime();
+      const timeToAlarm = alarmTime - now;
+
+      if (timeToAlarm > 0) {
+        setTimeout(() => {
+          document.getElementById("alarmSound").play();
+          alert("⏰ Reminder: " + taskInput.value);
+        }, timeToAlarm);
+      }
+
+      taskInput.value = "";
+      taskTime.value = "";
+    }
+
+    // Register service worker for PWA
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").then(() => {
+        console.log("Service Worker Registered");
+      });
+    }
+  </script>
+</body>
+</html>
